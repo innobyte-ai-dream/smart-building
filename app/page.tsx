@@ -81,6 +81,9 @@ export default function Home() {
   const [showControl, setShowControl] = useState(false);
   const [controlTemp, setControlTemp] = useState(24);
   const [selectedFloor, setSelectedFloor] = useState('ALL');
+  const [isHydrated, setIsHydrated] = useState(false);
+  const [todayEnergy, setTodayEnergy] = useState(0);
+  const [energyCost, setEnergyCost] = useState(0);
 
   // Equipment store for realistic energy calculations
   const {
@@ -99,8 +102,16 @@ export default function Home() {
   const totalPower = useMemo(() => getTotalPower(), [equipmentList]);
   const activeCount = useMemo(() => getActiveCount(), [equipmentList]);
   const powerByCategory = useMemo(() => getPowerByCategory(), [equipmentList]);
-  const todayEnergy = useMemo(() => getTodayEnergy(), [equipmentList]);
-  const energyCost = useMemo(() => getEnergyCost(), [equipmentList]);
+
+  useEffect(() => {
+    setIsHydrated(true);
+  }, []);
+
+  useEffect(() => {
+    if (!isHydrated) return;
+    setTodayEnergy(getTodayEnergy());
+    setEnergyCost(getEnergyCost());
+  }, [equipmentList, getEnergyCost, getTodayEnergy, isHydrated]);
 
   useEffect(() => {
     // Update time every second (lightweight)
@@ -668,6 +679,7 @@ export default function Home() {
         <div className="absolute bottom-6 right-6 text-xs text-gray-500 z-10 text-right">
           <p className="font-bold">Smart Building Platform Demo</p>
           <p>For Siam Piwat Presentation</p>
+           <p>@2026 ANON DECHPALA</p>
         </div>
       </div>
     </main>

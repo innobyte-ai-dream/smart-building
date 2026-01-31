@@ -31,6 +31,16 @@ const getBasePower = (type: EquipmentType): number => {
     }
 };
 
+// Deterministic initial power to keep SSR/client in sync
+const getInitialPower = (basePower: number, isOn: boolean, type: EquipmentType): number => {
+    if (!isOn) {
+        if (type === 'elevator') return 0.5;
+        if (type === 'water') return 0.2;
+        return 0;
+    }
+    return basePower;
+};
+
 // Calculate power with realistic fluctuation
 const calculatePower = (basePower: number, isOn: boolean, type: EquipmentType): number => {
     if (!isOn) {
@@ -85,7 +95,7 @@ const createInitialEquipment = (): Equipment[] => {
     // Initialize power values
     return equipment.map(eq => ({
         ...eq,
-        power: calculatePower(eq.basePower, eq.isOn, eq.type)
+        power: getInitialPower(eq.basePower, eq.isOn, eq.type)
     }));
 };
 
